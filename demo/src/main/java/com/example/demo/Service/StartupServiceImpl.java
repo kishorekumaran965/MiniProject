@@ -1,0 +1,124 @@
+package com.example.demo.Service;
+
+import com.example.demo.DTO.StartupRequestDTO;
+import com.example.demo.DTO.StartupResponseDTO;
+import com.example.demo.DTO.UserResponseDTO;
+import com.example.demo.DTO.FundingResponseDTO;
+import com.example.demo.Entity.Startup;
+import com.example.demo.Entity.User;
+import com.example.demo.Repositary.StartupRepositary;
+import com.example.demo.Repositary.UserRepositary;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class StartupServiceImpl implements StartupService {
+
+    private final StartupRepositary startupRepository;
+    private final UserRepositary userRepository;
+
+    private StartupResponseDTO convertToDTO(Startup startup) {
+        StartupResponseDTO dto = new StartupResponseDTO();
+        dto.setId(startup.getId());
+        dto.setName(startup.getName());
+        dto.setSector(startup.getSector());
+        dto.setStage(startup.getStage());
+        
+        if (startup.getFounder() != null) {
+            dto.setUserId(startup.getFounder().getId());
+            UserResponseDTO userDTO = new UserResponseDTO();
+            userDTO.setId(startup.getFounder().getId());
+            userDTO.setName(startup.getFounder().getName());
+            userDTO.setEmail(startup.getFounder().getEmail());
+            userDTO.setRole(startup.getFounder().getRole().toString());
+            dto.setFounder(userDTO);
+        }
+        
+        // Convert fundings to DTOs without startup to avoid circular reference
+        List<FundingResponseDTO> fundingDTOs = startup.getFundings().stream()
+                .map(funding -> {
+                    FundingResponseDTO fundingDTO = new FundingResponseDTO();
+                    fundingDTO.setId(funding.getId());
+                    fundingDTO.setAmount(funding.getAmount());
+                    fundingDTO.setFundingSource(funding.getFundingSource());
+                    fundingDTO.setStartupId(funding.getStartup().getId());
+                    return fundingDTO;
+                })
+                .collect(Collectors.toList());
+        dto.setFundings(fundingDTOs);
+        
+        return dto;
+    }
+
+    @Override
+    public StartupResponseDTO saveStartup(StartupRequestDTO dto) {
+        User user = userRepository.findById(dto.getFounderId())
+                .orElseThrow(() -> new RuntimeException("User not found with ID: " + dto.getFounderId()));
+
+        Startup startup = new Startup();
+        startup.setName(dto.getName());
+        startup.setSector(dto.getSector());
+        startup.setStage(dto.getStage());
+        startup.setFounder(user);
+
+        Startup saved = startupRepository.save(startup);
+        return convertToDTO(saved);
+    }
+
+    @Override
+    public List<StartupResponseDTO> getAllStartups() {
+        return startupRepository.findAll().stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public StartupResponseDTO getStartupById(Long id) {
+        Startup startup = startupRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Startup not found with ID: " + id));
+        return convertToDTO(startup);
+    }
+
+    @Override
+    public StartupResponseDTO updateStartup(Long id, StartupRequestDTO dto) {
+        Startup startup = startupRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Startup not found with ID: " + id));
+        User user = userRepository.findById(dto.getFounderId())
+                .orElseThrow(() -> new RuntimeException("User not found with ID: " + dto.getFounderId()));
+
+        startup.setName(dto.getName());
+        startup.setSector(dto.getSector());
+        startup.setStage(dto.getStage());
+        startup.setFounder(user);
+
+        Startup saved = startupRepository.save(startup);
+        return convertToDTO(saved);
+    }
+
+    @Override
+    public void deleteStartup(Long id) {
+        if (!startupRepository.existsById(id)) {
+            throw new RuntimeException("Startup not found with ID: " + id);
+        }
+        startupRepository.deleteById(id);
+    }
+
+    @Override
+    public List<FundingResponseDTO> getFundingsByStartupId(Long startupId) {
+        Startup startup = startupRepository.findById(startupId)
+                .orElseThrow(() -> new RuntimeException("Startup not found with ID: " + startupId));
+        return startup.getFundings().stream()
+                .map(funding -> {
+                    FundingResponseDTO fundingDTO = new FundingResponseDTO();
+                    fundingDTO.setId(funding.getId());
+                    fundingDTO.setAmount(funding.getAmount());
+                    fundingDTO.setFundingSource(funding.getFundingSource());
+                    fundingDTO.setStartupId(funding.getStartup().getId());
+                    return fundingDTO;
+                })
+                .collect(Collectors.toList());
+    }
+}
