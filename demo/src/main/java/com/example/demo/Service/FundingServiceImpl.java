@@ -5,6 +5,7 @@ import com.example.demo.DTO.FundingResponseDTO;
 import com.example.demo.DTO.StartupResponseDTO;
 import com.example.demo.DTO.UserResponseDTO;
 import com.example.demo.Entity.Funding;
+import com.example.demo.Entity.FundingType;
 import com.example.demo.Entity.Startup;
 import com.example.demo.Repositary.FundingRepositary;
 import com.example.demo.Repositary.StartupRepositary;
@@ -25,6 +26,9 @@ public class FundingServiceImpl implements FundingService {
         dto.setId(funding.getId());
         dto.setAmount(funding.getAmount());
         dto.setFundingSource(funding.getFundingSource());
+        dto.setFundingType(funding.getFundingType() != null ? funding.getFundingType().toString() : null);
+        dto.setStatus(funding.getStatus());
+        dto.setFundingDate(funding.getFundingDate());
         
         if (funding.getStartup() != null) {
             dto.setStartupId(funding.getStartup().getId());
@@ -56,6 +60,9 @@ public class FundingServiceImpl implements FundingService {
         Funding funding = new Funding();
         funding.setAmount(dto.getAmount());
         funding.setFundingSource(dto.getFundingSource());
+        funding.setFundingType(dto.getFundingType() != null ? FundingType.valueOf(dto.getFundingType()) : null);
+        funding.setStatus(dto.getStatus());
+        funding.setFundingDate(dto.getFundingDate());
         funding.setStartup(startup);
 
         Funding saved = fundingRepository.save(funding);
@@ -85,6 +92,9 @@ public class FundingServiceImpl implements FundingService {
 
         funding.setAmount(dto.getAmount());
         funding.setFundingSource(dto.getFundingSource());
+        funding.setFundingType(dto.getFundingType() != null ? FundingType.valueOf(dto.getFundingType()) : null);
+        funding.setStatus(dto.getStatus());
+        funding.setFundingDate(dto.getFundingDate());
         funding.setStartup(startup);
 
         Funding saved = fundingRepository.save(funding);

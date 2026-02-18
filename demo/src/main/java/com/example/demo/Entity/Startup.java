@@ -12,8 +12,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import lombok.AllArgsConstructor;
@@ -25,7 +23,6 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
 public class Startup {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -45,6 +42,8 @@ public class Startup {
     @OneToMany(mappedBy = "startup", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<Funding> fundings = new ArrayList<>();
 
-    @ManyToMany(mappedBy = "startups", fetch = FetchType.EAGER)
-    private List<Mentor> mentors = new ArrayList<>();
+    @JsonIgnore
+    @OneToMany(mappedBy = "startup", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    private List<Investment> investments = new ArrayList<>();
+
 }

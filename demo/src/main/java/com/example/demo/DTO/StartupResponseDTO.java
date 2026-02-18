@@ -21,5 +21,5 @@ public class StartupResponseDTO {
     private Long userId;
     private UserResponseDTO founder;
     private List<FundingResponseDTO> fundings;
-    private List<MentorResponseDTO> mentors;
+    private List<InvestmentResponseDTO> investments;
 }

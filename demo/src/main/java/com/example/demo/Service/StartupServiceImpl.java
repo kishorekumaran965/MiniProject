@@ -4,6 +4,7 @@ import com.example.demo.DTO.StartupRequestDTO;
 import com.example.demo.DTO.StartupResponseDTO;
 import com.example.demo.DTO.UserResponseDTO;
 import com.example.demo.DTO.FundingResponseDTO;
+import com.example.demo.DTO.InvestmentResponseDTO;
 import com.example.demo.Entity.Startup;
 import com.example.demo.Entity.User;
 import com.example.demo.Repositary.StartupRepositary;
@@ -44,29 +45,54 @@ public class StartupServiceImpl implements StartupService {
                     fundingDTO.setId(funding.getId());
                     fundingDTO.setAmount(funding.getAmount());
                     fundingDTO.setFundingSource(funding.getFundingSource());
+                    fundingDTO.setFundingType(funding.getFundingType() != null ? funding.getFundingType().toString() : null);
+                    fundingDTO.setStatus(funding.getStatus());
+                    fundingDTO.setFundingDate(funding.getFundingDate());
                     fundingDTO.setStartupId(funding.getStartup().getId());
                     return fundingDTO;
                 })
                 .collect(Collectors.toList());
         dto.setFundings(fundingDTOs);
         
+        // Convert investments to DTOs without startup to avoid circular reference
+        List<InvestmentResponseDTO> investmentDTOs = startup.getInvestments().stream()
+                .map(investment -> {
+                    InvestmentResponseDTO investmentDTO = new InvestmentResponseDTO();
+                    investmentDTO.setId(investment.getId());
+                    investmentDTO.setAmount(investment.getAmount());
+                    investmentDTO.setInvestmentDate(investment.getInvestmentDate());
+                    investmentDTO.setStartupId(investment.getStartup().getId());
+                    if (investment.getInvestor() != null) {
+                        investmentDTO.setInvestorId(investment.getInvestor().getId());
+                    }
+                    return investmentDTO;
+                })
+                .collect(Collectors.toList());
+        dto.setInvestments(investmentDTOs);
+        
         return dto;
     }
 
     @Override
-    public StartupResponseDTO saveStartup(StartupRequestDTO dto) {
-        User user = userRepository.findById(dto.getFounderId())
-                .orElseThrow(() -> new RuntimeException("User not found with ID: " + dto.getFounderId()));
+public StartupResponseDTO saveStartup(StartupRequestDTO dto) {
 
-        Startup startup = new Startup();
-        startup.setName(dto.getName());
-        startup.setSector(dto.getSector());
-        startup.setStage(dto.getStage());
-        startup.setFounder(user);
-
-        Startup saved = startupRepository.save(startup);
-        return convertToDTO(saved);
+    if (dto.getFounderId() == null) {
+        throw new RuntimeException("Founder ID cannot be null");
     }
+
+    User user = userRepository.findById(dto.getFounderId())
+            .orElseThrow(() -> new RuntimeException("User not found with ID: " + dto.getFounderId()));
+
+    Startup startup = new Startup();
+    startup.setName(dto.getName());
+    startup.setSector(dto.getSector());
+    startup.setStage(dto.getStage());
+    startup.setFounder(user);
+
+    Startup saved = startupRepository.save(startup);
+    return convertToDTO(saved);
+}
+
 
     @Override
     public List<StartupResponseDTO> getAllStartups() {
@@ -116,6 +142,9 @@ public class StartupServiceImpl implements StartupService {
                     fundingDTO.setId(funding.getId());
                     fundingDTO.setAmount(funding.getAmount());
                     fundingDTO.setFundingSource(funding.getFundingSource());
+                    fundingDTO.setFundingType(funding.getFundingType() != null ? funding.getFundingType().toString() : null);
+                    fundingDTO.setStatus(funding.getStatus());
+                    fundingDTO.setFundingDate(funding.getFundingDate());
                     fundingDTO.setStartupId(funding.getStartup().getId());
                     return fundingDTO;
                 })

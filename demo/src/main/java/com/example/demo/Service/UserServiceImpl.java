@@ -3,10 +3,12 @@ package com.example.demo.Service;
 import com.example.demo.DTO.UserResponseDTO;
 import com.example.demo.DTO.ProjectResponseDTO;
 import com.example.demo.DTO.StartupResponseDTO;
+import com.example.demo.DTO.InvestmentResponseDTO;
 import com.example.demo.Entity.User;
 import com.example.demo.Repositary.UserRepositary;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -21,7 +23,9 @@ public class UserServiceImpl implements UserService {
         dto.setId(user.getId());
         dto.setName(user.getName());
         dto.setEmail(user.getEmail());
-        dto.setRole(user.getRole().toString());
+        if (user.getRole() != null) {
+            dto.setRole(user.getRole().toString());
+        }
         
         // Convert projects to DTOs without researcher to avoid circular reference
         List<ProjectResponseDTO> projectDTOs = user.getProjects().stream()
@@ -32,7 +36,9 @@ public class UserServiceImpl implements UserService {
                     projectDTO.setDescription(project.getDescription());
                     projectDTO.setFundingAmount(project.getFundingAmount());
                     projectDTO.setStatus(project.getStatus());
-                    projectDTO.setUserId(project.getResearcher().getId());
+                    if (project.getResearcher() != null) {
+                        projectDTO.setUserId(project.getResearcher().getId());
+                    }
                     return projectDTO;
                 })
                 .collect(Collectors.toList());
@@ -46,11 +52,31 @@ public class UserServiceImpl implements UserService {
                     startupDTO.setName(startup.getName());
                     startupDTO.setSector(startup.getSector());
                     startupDTO.setStage(startup.getStage());
-                    startupDTO.setUserId(startup.getFounder().getId());
+                    if (startup.getFounder() != null) {
+                        startupDTO.setUserId(startup.getFounder().getId());
+                    }
                     return startupDTO;
                 })
                 .collect(Collectors.toList());
         dto.setStartups(startupDTOs);
+        
+        // Convert investments to DTOs without investor to avoid circular reference
+        List<InvestmentResponseDTO> investmentDTOs = user.getInvestments().stream()
+                .map(investment -> {
+                    InvestmentResponseDTO investmentDTO = new InvestmentResponseDTO();
+                    investmentDTO.setId(investment.getId());
+                    investmentDTO.setAmount(investment.getAmount());
+                    investmentDTO.setInvestmentDate(investment.getInvestmentDate());
+                    if (investment.getInvestor() != null) {
+                        investmentDTO.setInvestorId(investment.getInvestor().getId());
+                    }
+                    if (investment.getStartup() != null) {
+                        investmentDTO.setStartupId(investment.getStartup().getId());
+                    }
+                    return investmentDTO;
+                })
+                .collect(Collectors.toList());
+        dto.setInvestments(investmentDTOs);
         
         return dto;
     }
@@ -107,7 +133,9 @@ public class UserServiceImpl implements UserService {
                     projectDTO.setDescription(project.getDescription());
                     projectDTO.setFundingAmount(project.getFundingAmount());
                     projectDTO.setStatus(project.getStatus());
-                    projectDTO.setUserId(project.getResearcher().getId());
+                    if (project.getResearcher() != null) {
+                        projectDTO.setUserId(project.getResearcher().getId());
+                    }
                     return projectDTO;
                 })
                 .collect(Collectors.toList());
@@ -124,7 +152,9 @@ public class UserServiceImpl implements UserService {
                     startupDTO.setName(startup.getName());
                     startupDTO.setSector(startup.getSector());
                     startupDTO.setStage(startup.getStage());
-                    startupDTO.setUserId(startup.getFounder().getId());
+                    if (startup.getFounder() != null) {
+                        startupDTO.setUserId(startup.getFounder().getId());
+                    }
                     return startupDTO;
                 })
                 .collect(Collectors.toList());

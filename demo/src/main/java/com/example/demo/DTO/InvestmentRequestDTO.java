@@ -9,9 +9,9 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class MentorRequestDTO {
-    private String expertise;
-    private int experienceYears;
-    private String organization;
-    private Long userId;
+public class InvestmentRequestDTO {
+    private Double amount;
+    private String investmentDate;
+    private Long investorId;
+    private Long startupId;
 }

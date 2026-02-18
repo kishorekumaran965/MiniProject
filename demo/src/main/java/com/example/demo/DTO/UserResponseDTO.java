@@ -20,4 +20,5 @@ public class UserResponseDTO {
     private String role;
     private List<ProjectResponseDTO> projects;
     private List<StartupResponseDTO> startups;
+    private List<InvestmentResponseDTO> investments;
 }

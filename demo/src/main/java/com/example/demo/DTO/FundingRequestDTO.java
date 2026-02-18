@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -12,5 +13,8 @@ import lombok.Setter;
 public class FundingRequestDTO {
     private Double amount;
     private String fundingSource;
+    private String fundingType;
+    private String status;
+    private LocalDate fundingDate;
     private Long startupId;
 }
