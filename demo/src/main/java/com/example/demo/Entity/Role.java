@@ -4,6 +4,6 @@ public enum Role {
     ADMIN,
     RESEARCHER,
     STARTUP,
-    INVESTOR
-
+    INVESTOR,
+    MENTOR
 }

@@ -46,4 +46,9 @@ public class StartupController {
     public List<FundingResponseDTO> getStartupFundings(@PathVariable Long id) {
         return startupService.getFundingsByStartupId(id);
     }
+
+    @PutMapping("/{id}/mentor/{mentorId}")
+    public StartupResponseDTO assignMentor(@PathVariable Long id, @PathVariable Long mentorId) {
+        return startupService.assignMentor(id, mentorId);
+    }
 }

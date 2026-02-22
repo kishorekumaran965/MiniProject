@@ -46,4 +46,8 @@ public class Startup {
     @OneToMany(mappedBy = "startup", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<Investment> investments = new ArrayList<>();
 
+    @ManyToOne
+    @JoinColumn(name = "mentor_id")
+    private Mentor mentor;
+
 }

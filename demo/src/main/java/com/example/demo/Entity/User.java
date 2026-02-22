@@ -15,7 +15,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
-import lombok.AllArgsConstructor;
+import jakarta.persistence.OneToOne;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -52,6 +52,10 @@ public class User {
     @OneToMany(mappedBy = "investor", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<Investment> investments = new ArrayList<>();
 
-    
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
+    private Mentor mentorProfile;
+
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
+    private InvestorProfile investorProfile;
 
 }

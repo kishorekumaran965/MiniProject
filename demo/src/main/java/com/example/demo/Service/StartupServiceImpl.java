@@ -9,6 +9,8 @@ import com.example.demo.Entity.Startup;
 import com.example.demo.Entity.User;
 import com.example.demo.Repositary.StartupRepositary;
 import com.example.demo.Repositary.UserRepositary;
+import com.example.demo.Repositary.MentorRepositary;
+import com.example.demo.Entity.Mentor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -20,6 +22,8 @@ public class StartupServiceImpl implements StartupService {
 
     private final StartupRepositary startupRepository;
     private final UserRepositary userRepository;
+    private final MentorRepositary mentorRepository;
+    private final NotificationService notificationService;
 
     private StartupResponseDTO convertToDTO(Startup startup) {
         StartupResponseDTO dto = new StartupResponseDTO();
@@ -27,7 +31,7 @@ public class StartupServiceImpl implements StartupService {
         dto.setName(startup.getName());
         dto.setSector(startup.getSector());
         dto.setStage(startup.getStage());
-        
+
         if (startup.getFounder() != null) {
             dto.setUserId(startup.getFounder().getId());
             UserResponseDTO userDTO = new UserResponseDTO();
@@ -37,7 +41,7 @@ public class StartupServiceImpl implements StartupService {
             userDTO.setRole(startup.getFounder().getRole().toString());
             dto.setFounder(userDTO);
         }
-        
+
         // Convert fundings to DTOs without startup to avoid circular reference
         List<FundingResponseDTO> fundingDTOs = startup.getFundings().stream()
                 .map(funding -> {
@@ -45,7 +49,8 @@ public class StartupServiceImpl implements StartupService {
                     fundingDTO.setId(funding.getId());
                     fundingDTO.setAmount(funding.getAmount());
                     fundingDTO.setFundingSource(funding.getFundingSource());
-                    fundingDTO.setFundingType(funding.getFundingType() != null ? funding.getFundingType().toString() : null);
+                    fundingDTO.setFundingType(
+                            funding.getFundingType() != null ? funding.getFundingType().toString() : null);
                     fundingDTO.setStatus(funding.getStatus());
                     fundingDTO.setFundingDate(funding.getFundingDate());
                     fundingDTO.setStartupId(funding.getStartup().getId());
@@ -53,7 +58,7 @@ public class StartupServiceImpl implements StartupService {
                 })
                 .collect(Collectors.toList());
         dto.setFundings(fundingDTOs);
-        
+
         // Convert investments to DTOs without startup to avoid circular reference
         List<InvestmentResponseDTO> investmentDTOs = startup.getInvestments().stream()
                 .map(investment -> {
@@ -69,30 +74,33 @@ public class StartupServiceImpl implements StartupService {
                 })
                 .collect(Collectors.toList());
         dto.setInvestments(investmentDTOs);
-        
+
+        if (startup.getMentor() != null) {
+            dto.setMentorId(startup.getMentor().getId());
+        }
+
         return dto;
     }
 
     @Override
-public StartupResponseDTO saveStartup(StartupRequestDTO dto) {
+    public StartupResponseDTO saveStartup(StartupRequestDTO dto) {
 
-    if (dto.getFounderId() == null) {
-        throw new RuntimeException("Founder ID cannot be null");
+        if (dto.getFounderId() == null) {
+            throw new RuntimeException("Founder ID cannot be null");
+        }
+
+        User user = userRepository.findById(dto.getFounderId())
+                .orElseThrow(() -> new RuntimeException("User not found with ID: " + dto.getFounderId()));
+
+        Startup startup = new Startup();
+        startup.setName(dto.getName());
+        startup.setSector(dto.getSector());
+        startup.setStage(dto.getStage());
+        startup.setFounder(user);
+
+        Startup saved = startupRepository.save(startup);
+        return convertToDTO(saved);
     }
-
-    User user = userRepository.findById(dto.getFounderId())
-            .orElseThrow(() -> new RuntimeException("User not found with ID: " + dto.getFounderId()));
-
-    Startup startup = new Startup();
-    startup.setName(dto.getName());
-    startup.setSector(dto.getSector());
-    startup.setStage(dto.getStage());
-    startup.setFounder(user);
-
-    Startup saved = startupRepository.save(startup);
-    return convertToDTO(saved);
-}
-
 
     @Override
     public List<StartupResponseDTO> getAllStartups() {
@@ -142,12 +150,38 @@ public StartupResponseDTO saveStartup(StartupRequestDTO dto) {
                     fundingDTO.setId(funding.getId());
                     fundingDTO.setAmount(funding.getAmount());
                     fundingDTO.setFundingSource(funding.getFundingSource());
-                    fundingDTO.setFundingType(funding.getFundingType() != null ? funding.getFundingType().toString() : null);
+                    fundingDTO.setFundingType(
+                            funding.getFundingType() != null ? funding.getFundingType().toString() : null);
                     fundingDTO.setStatus(funding.getStatus());
                     fundingDTO.setFundingDate(funding.getFundingDate());
                     fundingDTO.setStartupId(funding.getStartup().getId());
                     return fundingDTO;
                 })
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public StartupResponseDTO assignMentor(Long startupId, Long mentorId) {
+        Startup startup = startupRepository.findById(startupId)
+                .orElseThrow(() -> new RuntimeException("Startup not found with ID: " + startupId));
+
+        Mentor mentor = mentorRepository.findById(mentorId)
+                .orElseThrow(() -> new RuntimeException("Mentor not found with ID: " + mentorId));
+
+        if (!"APPROVED".equalsIgnoreCase(mentor.getStatus())) {
+            throw new RuntimeException(
+                    "Cannot assign a mentor who is not APPROVED. Current status: " + mentor.getStatus());
+        }
+
+        startup.setMentor(mentor);
+        Startup saved = startupRepository.save(startup);
+
+        // Notify startup founder
+        notificationService.createNotification(
+                saved.getFounder(),
+                "Mentor " + mentor.getUser().getName() + " has been assigned to your startup: " + saved.getName(),
+                "MENTOR_ASSIGNED");
+
+        return convertToDTO(saved);
     }
 }
