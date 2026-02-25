@@ -24,13 +24,13 @@ public class MessageController {
     }
 
     @GetMapping("/conversation/{otherUserId}")
-    public List<MessageResponseDTO> getConversation(@PathVariable Long otherUserId) {
+    public List<MessageResponseDTO> getConversation(@PathVariable("otherUserId") Long otherUserId) {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         return messageService.getConversation(otherUserId, email);
     }
 
     @PutMapping("/{id}/read")
-    public void markAsRead(@PathVariable Long id) {
+    public void markAsRead(@PathVariable("id") Long id) {
         messageService.markAsRead(id);
     }
 }

@@ -41,16 +41,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 UserDetails userDetails = userDetailsService.loadUserByUsername(email);
 
                 if (jwtUtil.validateToken(jwt, userDetails)) {
+                    System.out.println("DEBUG: Valid token for " + email + ". Roles: " + userDetails.getAuthorities());
                     UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                             userDetails, null, userDetails.getAuthorities());
                     authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authToken);
+                } else {
+                    System.out.println("DEBUG: Invalid token for " + email);
                 }
             }
         } catch (Exception e) {
-            // Token is malformed, expired, or user not found - let the filter chain
-            // continue
-            // This allows public endpoints to still work even if an invalid token is sent
+            System.out.println("DEBUG: JWT Filter Error: " + e.getMessage());
         }
 
         filterChain.doFilter(request, response);

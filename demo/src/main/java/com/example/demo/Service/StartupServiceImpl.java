@@ -177,10 +177,13 @@ public class StartupServiceImpl implements StartupService {
         Startup saved = startupRepository.save(startup);
 
         // Notify startup founder
+        System.out.println("DEBUG: Assigning mentor " + mentor.getId() + " to startup " + saved.getId());
+        String mentorName = (mentor.getUser() != null) ? mentor.getUser().getName() : "Expert";
         notificationService.createNotification(
                 saved.getFounder(),
-                "Mentor " + mentor.getUser().getName() + " has been assigned to your startup: " + saved.getName(),
+                "Mentor " + mentorName + " has been assigned to your startup: " + saved.getName(),
                 "MENTOR_ASSIGNED");
+        System.out.println("DEBUG: Notification created for founder: " + saved.getFounder().getEmail());
 
         return convertToDTO(saved);
     }

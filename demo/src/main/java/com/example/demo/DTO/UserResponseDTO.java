@@ -21,4 +21,5 @@ public class UserResponseDTO {
     private List<ProjectResponseDTO> projects;
     private List<StartupResponseDTO> startups;
     private List<InvestmentResponseDTO> investments;
+    private List<NotificationResponseDTO> notifications;
 }

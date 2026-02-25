@@ -8,15 +8,20 @@ import com.example.demo.Entity.User;
 import com.example.demo.Repositary.UserRepositary;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+import com.example.demo.DTO.NotificationResponseDTO;
+import com.example.demo.Repositary.NotificationRepositary;
 
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
+    private static final java.util.logging.Logger logger = java.util.logging.Logger
+            .getLogger(UserServiceImpl.class.getName());
 
     private final UserRepositary userRepository;
+    private final org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
+    private final NotificationRepositary notificationRepository;
 
     private UserResponseDTO convertToDTO(User user) {
         UserResponseDTO dto = new UserResponseDTO();
@@ -26,7 +31,7 @@ public class UserServiceImpl implements UserService {
         if (user.getRole() != null) {
             dto.setRole(user.getRole().toString());
         }
-        
+
         // Convert projects to DTOs without researcher to avoid circular reference
         List<ProjectResponseDTO> projectDTOs = user.getProjects().stream()
                 .map(project -> {
@@ -43,7 +48,7 @@ public class UserServiceImpl implements UserService {
                 })
                 .collect(Collectors.toList());
         dto.setProjects(projectDTOs);
-        
+
         // Convert startups to DTOs without founder to avoid circular reference
         List<StartupResponseDTO> startupDTOs = user.getStartups().stream()
                 .map(startup -> {
@@ -59,7 +64,7 @@ public class UserServiceImpl implements UserService {
                 })
                 .collect(Collectors.toList());
         dto.setStartups(startupDTOs);
-        
+
         // Convert investments to DTOs without investor to avoid circular reference
         List<InvestmentResponseDTO> investmentDTOs = user.getInvestments().stream()
                 .map(investment -> {
@@ -77,12 +82,23 @@ public class UserServiceImpl implements UserService {
                 })
                 .collect(Collectors.toList());
         dto.setInvestments(investmentDTOs);
-        
+
+        // Convert notifications to DTOs
+        System.out.println("DEBUG: Fetching notifications for user ID: " + user.getId());
+        List<NotificationResponseDTO> notificationDTOs = notificationRepository
+                .findByRecipientIdOrderByCreatedAtDesc(user.getId()).stream()
+                .map(n -> new NotificationResponseDTO(n.getId(), n.getContent(), n.getType(), n.isRead(),
+                        n.getCreatedAt()))
+                .collect(Collectors.toList());
+        System.out.println("DEBUG: Found " + notificationDTOs.size() + " notifications for user " + user.getId());
+        dto.setNotifications(notificationDTOs);
+
         return dto;
     }
 
     @Override
     public UserResponseDTO saveUser(User user) {
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
         User saved = userRepository.save(user);
         return convertToDTO(saved);
     }
@@ -107,7 +123,9 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new RuntimeException("User not found with ID: " + id));
         existingUser.setName(user.getName());
         existingUser.setEmail(user.getEmail());
-        existingUser.setPassword(user.getPassword());
+        if (user.getPassword() != null && !user.getPassword().isEmpty()) {
+            existingUser.setPassword(passwordEncoder.encode(user.getPassword()));
+        }
         existingUser.setRole(user.getRole());
         User updated = userRepository.save(existingUser);
         return convertToDTO(updated);

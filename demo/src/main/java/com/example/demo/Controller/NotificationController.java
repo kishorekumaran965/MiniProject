@@ -15,23 +15,23 @@ public class NotificationController {
     private NotificationService notificationService;
 
     @GetMapping("/user/{userId}")
-    public ResponseEntity<List<NotificationResponseDTO>> getNotifications(@PathVariable Long userId) {
+    public ResponseEntity<List<NotificationResponseDTO>> getNotifications(@PathVariable("userId") Long userId) {
         return ResponseEntity.ok(notificationService.getNotificationsForUser(userId));
     }
 
     @GetMapping("/user/{userId}/unread")
-    public ResponseEntity<List<NotificationResponseDTO>> getUnreadNotifications(@PathVariable Long userId) {
+    public ResponseEntity<List<NotificationResponseDTO>> getUnreadNotifications(@PathVariable("userId") Long userId) {
         return ResponseEntity.ok(notificationService.getUnreadNotificationsForUser(userId));
     }
 
     @PutMapping("/{id}/read")
-    public ResponseEntity<Void> markAsRead(@PathVariable Long id) {
+    public ResponseEntity<Void> markAsRead(@PathVariable("id") Long id) {
         notificationService.markAsRead(id);
         return ResponseEntity.ok().build();
     }
 
     @PutMapping("/user/{userId}/read-all")
-    public ResponseEntity<Void> markAllAsRead(@PathVariable Long userId) {
+    public ResponseEntity<Void> markAllAsRead(@PathVariable("userId") Long userId) {
         notificationService.markAllAsRead(userId);
         return ResponseEntity.ok().build();
     }

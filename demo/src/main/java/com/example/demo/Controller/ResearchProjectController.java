@@ -28,22 +28,22 @@ public class ResearchProjectController {
     }
 
     @GetMapping("/{id}")
-    public ProjectResponseDTO getProjectById(@PathVariable Long id) {
+    public ProjectResponseDTO getProjectById(@PathVariable("id") Long id) {
         return projectService.getProjectById(id);
     }
 
     @PutMapping("/{id}")
-    public ProjectResponseDTO updateProject(@PathVariable Long id, @RequestBody ProjectRequestDTO dto) {
+    public ProjectResponseDTO updateProject(@PathVariable("id") Long id, @RequestBody ProjectRequestDTO dto) {
         return projectService.updateProject(id, dto);
     }
 
     @DeleteMapping("/{id}")
-    public void deleteProject(@PathVariable Long id) {
+    public void deleteProject(@PathVariable("id") Long id) {
         projectService.deleteProject(id);
     }
 
     @GetMapping("/{id}/patents")
-    public List<PatentResponseDTO> getProjectPatents(@PathVariable Long id) {
+    public List<PatentResponseDTO> getProjectPatents(@PathVariable("id") Long id) {
         return projectService.getPatentsByProjectId(id);
     }
 }

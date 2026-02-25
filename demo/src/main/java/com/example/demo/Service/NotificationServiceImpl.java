@@ -17,11 +17,14 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     public void createNotification(User recipient, String content, String type) {
+        System.out
+                .println("DEBUG: Creating notification for user: " + (recipient != null ? recipient.getId() : "NULL"));
         Notification notification = new Notification();
         notification.setRecipient(recipient);
         notification.setContent(content);
         notification.setType(type);
         notificationRepositary.save(notification);
+        System.out.println("DEBUG: Notification saved locally.");
     }
 
     @Override

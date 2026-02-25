@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -15,7 +16,7 @@ import lombok.Setter;
 public class InvestmentResponseDTO {
     private Long id;
     private Double amount;
-    private String investmentDate;
+    private LocalDate investmentDate;
     private Long investorId;
     private UserResponseDTO investor;
     private Long startupId;

@@ -27,17 +27,17 @@ public class FundingController {
     }
 
     @GetMapping("/{id}")
-    public FundingResponseDTO getFundingById(@PathVariable Long id) {
+    public FundingResponseDTO getFundingById(@PathVariable("id") Long id) {
         return fundingService.getFundingById(id);
     }
 
     @PutMapping("/{id}")
-    public FundingResponseDTO updateFunding(@PathVariable Long id, @RequestBody FundingRequestDTO dto) {
+    public FundingResponseDTO updateFunding(@PathVariable("id") Long id, @RequestBody FundingRequestDTO dto) {
         return fundingService.updateFunding(id, dto);
     }
 
     @DeleteMapping("/{id}")
-    public void deleteFunding(@PathVariable Long id) {
+    public void deleteFunding(@PathVariable("id") Long id) {
         fundingService.deleteFunding(id);
     }
 }

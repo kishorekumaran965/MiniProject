@@ -29,27 +29,27 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public UserResponseDTO getUserById(@PathVariable Long id) {
+    public UserResponseDTO getUserById(@PathVariable("id") Long id) {
         return userService.getUserById(id);
     }
 
     @PutMapping("/{id}")
-    public UserResponseDTO updateUser(@PathVariable Long id, @RequestBody User user) {
+    public UserResponseDTO updateUser(@PathVariable("id") Long id, @RequestBody User user) {
         return userService.updateUser(id, user);
     }
 
     @DeleteMapping("/{id}")
-    public void deleteUser(@PathVariable Long id) {
+    public void deleteUser(@PathVariable("id") Long id) {
         userService.deleteUser(id);
     }
 
     @GetMapping("/{id}/projects")
-    public List<ProjectResponseDTO> getUserProjects(@PathVariable Long id) {
+    public List<ProjectResponseDTO> getUserProjects(@PathVariable("id") Long id) {
         return userService.getProjectsByUserId(id);
     }
 
     @GetMapping("/{id}/startups")
-    public List<StartupResponseDTO> getUserStartups(@PathVariable Long id) {
+    public List<StartupResponseDTO> getUserStartups(@PathVariable("id") Long id) {
         return userService.getStartupsByUserId(id);
     }
 }

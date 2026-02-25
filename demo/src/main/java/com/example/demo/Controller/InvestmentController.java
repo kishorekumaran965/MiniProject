@@ -27,17 +27,17 @@ public class InvestmentController {
     }
 
     @GetMapping("/{id}")
-    public InvestmentResponseDTO getInvestmentById(@PathVariable Long id) {
+    public InvestmentResponseDTO getInvestmentById(@PathVariable("id") Long id) {
         return investmentService.getInvestmentById(id);
     }
 
     @PutMapping("/{id}")
-    public InvestmentResponseDTO updateInvestment(@PathVariable Long id, @RequestBody InvestmentRequestDTO dto) {
+    public InvestmentResponseDTO updateInvestment(@PathVariable("id") Long id, @RequestBody InvestmentRequestDTO dto) {
         return investmentService.updateInvestment(id, dto);
     }
 
     @DeleteMapping("/{id}")
-    public void deleteInvestment(@PathVariable Long id) {
+    public void deleteInvestment(@PathVariable("id") Long id) {
         investmentService.deleteInvestment(id);
     }
 }

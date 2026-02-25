@@ -28,27 +28,28 @@ public class StartupController {
     }
 
     @GetMapping("/{id}")
-    public StartupResponseDTO getStartupById(@PathVariable Long id) {
+    public StartupResponseDTO getStartupById(@PathVariable("id") Long id) {
         return startupService.getStartupById(id);
     }
 
     @PutMapping("/{id}")
-    public StartupResponseDTO updateStartup(@PathVariable Long id, @RequestBody StartupRequestDTO dto) {
+    public StartupResponseDTO updateStartup(@PathVariable("id") Long id, @RequestBody StartupRequestDTO dto) {
         return startupService.updateStartup(id, dto);
     }
 
     @DeleteMapping("/{id}")
-    public void deleteStartup(@PathVariable Long id) {
+    public void deleteStartup(@PathVariable("id") Long id) {
         startupService.deleteStartup(id);
     }
 
     @GetMapping("/{id}/fundings")
-    public List<FundingResponseDTO> getStartupFundings(@PathVariable Long id) {
+    public List<FundingResponseDTO> getStartupFundings(@PathVariable("id") Long id) {
         return startupService.getFundingsByStartupId(id);
     }
 
     @PutMapping("/{id}/mentor/{mentorId}")
-    public StartupResponseDTO assignMentor(@PathVariable Long id, @PathVariable Long mentorId) {
+    public StartupResponseDTO assignMentor(@PathVariable("id") Long id, @PathVariable("mentorId") Long mentorId) {
+        System.out.println("DEBUG: Controller hitting assignMentor for Startup: " + id + ", Mentor: " + mentorId);
         return startupService.assignMentor(id, mentorId);
     }
 }

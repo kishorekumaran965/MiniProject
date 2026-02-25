@@ -27,27 +27,27 @@ public class MentorController {
     }
 
     @GetMapping("/{id}")
-    public MentorResponseDTO getMentorById(@PathVariable Long id) {
+    public MentorResponseDTO getMentorById(@PathVariable("id") Long id) {
         return mentorService.getMentorById(id);
     }
 
     @GetMapping("/user/{userId}")
-    public MentorResponseDTO getMentorByUserId(@PathVariable Long userId) {
+    public MentorResponseDTO getMentorByUserId(@PathVariable("userId") Long userId) {
         return mentorService.getMentorByUserId(userId);
     }
 
     @PutMapping("/{id}")
-    public MentorResponseDTO updateMentor(@PathVariable Long id, @RequestBody Mentor mentor) {
+    public MentorResponseDTO updateMentor(@PathVariable("id") Long id, @RequestBody Mentor mentor) {
         return mentorService.updateMentor(id, mentor);
     }
 
     @DeleteMapping("/{id}")
-    public void deleteMentor(@PathVariable Long id) {
+    public void deleteMentor(@PathVariable("id") Long id) {
         mentorService.deleteMentor(id);
     }
 
     @PutMapping("/{id}/approve")
-    public MentorResponseDTO approveMentor(@PathVariable Long id, @RequestParam String status) {
+    public MentorResponseDTO approveMentor(@PathVariable("id") Long id, @RequestParam("status") String status) {
         return mentorService.approveMentor(id, status);
     }
 

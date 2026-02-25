@@ -15,13 +15,13 @@ public class InvestorProfileController {
     private InvestorProfileService investorProfileService;
 
     @GetMapping("/user/{userId}")
-    public ResponseEntity<InvestorProfileResponseDTO> getProfile(@PathVariable Long userId) {
+    public ResponseEntity<InvestorProfileResponseDTO> getProfile(@PathVariable("userId") Long userId) {
         return ResponseEntity.ok(investorProfileService.getProfile(userId));
     }
 
     @PutMapping("/user/{userId}")
     public ResponseEntity<InvestorProfileResponseDTO> updateProfile(
-            @PathVariable Long userId,
+            @PathVariable("userId") Long userId,
             @RequestBody InvestorProfileRequestDTO requestDTO) {
         return ResponseEntity.ok(investorProfileService.updateProfile(userId, requestDTO));
     }

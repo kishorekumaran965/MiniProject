@@ -26,17 +26,18 @@ public class FundingApplicationController {
     }
 
     @GetMapping("/investor/{investorId}")
-    public List<FundingApplicationResponseDTO> getByInvestor(@PathVariable Long investorId) {
+    public List<FundingApplicationResponseDTO> getByInvestor(@PathVariable("investorId") Long investorId) {
         return applicationService.getApplicationsForInvestor(investorId);
     }
 
     @GetMapping("/startup/{startupId}")
-    public List<FundingApplicationResponseDTO> getByStartup(@PathVariable Long startupId) {
+    public List<FundingApplicationResponseDTO> getByStartup(@PathVariable("startupId") Long startupId) {
         return applicationService.getApplicationsForStartup(startupId);
     }
 
     @PutMapping("/{id}/status")
-    public FundingApplicationResponseDTO updateStatus(@PathVariable Long id, @RequestParam String status) {
+    public FundingApplicationResponseDTO updateStatus(@PathVariable("id") Long id,
+            @RequestParam("status") String status) {
         return applicationService.updateApplicationStatus(id, status);
     }
 }

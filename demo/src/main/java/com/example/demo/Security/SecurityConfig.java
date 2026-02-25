@@ -42,19 +42,23 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**").permitAll()
 
                         // Mentor Approval (Admin only)
-                        .requestMatchers("/api/mentors/pending").hasRole("ADMIN")
-                        .requestMatchers("/api/mentors/*/approve").hasRole("ADMIN")
+                        .requestMatchers("/api/mentors/pending", "/api/mentors/*/approve").hasRole("ADMIN")
 
-                        // Investor Profiles (Investor only to update)
-                        .requestMatchers(HttpMethod.PUT, "/api/investor-profiles/**").hasRole("INVESTOR")
+                        // Mentor Assignment - Explicitly allow authenticated users
+                        .requestMatchers(HttpMethod.PUT, "/api/startups/*/mentor/*").authenticated()
 
-                        // Default for all other API endpoints
+                        // All other API endpoints require authentication
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider())
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            System.out.println("DEBUG: Authentication failed for " + request.getRequestURI() + ": " + authException.getMessage());
+                            response.sendError(403, "Forbidden - " + authException.getMessage());
+                        }));
 
         return http.build();
     }

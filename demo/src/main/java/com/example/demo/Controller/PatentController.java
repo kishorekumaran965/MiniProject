@@ -27,17 +27,17 @@ public class PatentController {
     }
 
     @GetMapping("/{id}")
-    public PatentResponseDTO getPatentById(@PathVariable Long id) {
+    public PatentResponseDTO getPatentById(@PathVariable("id") Long id) {
         return patentService.getPatentById(id);
     }
 
     @PutMapping("/{id}")
-    public PatentResponseDTO updatePatent(@PathVariable Long id, @RequestBody PatentRequestDTO dto) {
+    public PatentResponseDTO updatePatent(@PathVariable("id") Long id, @RequestBody PatentRequestDTO dto) {
         return patentService.updatePatent(id, dto);
     }
 
     @DeleteMapping("/{id}")
-    public void deletePatent(@PathVariable Long id) {
+    public void deletePatent(@PathVariable("id") Long id) {
         patentService.deletePatent(id);
     }
 }
